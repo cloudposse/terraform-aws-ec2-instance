@@ -124,6 +124,31 @@ usage: |-
     ]
   }
   ```
+
+  ### Example with CPU options
+
+  `cpu_options` sets the number of cores and threads per core, for example to match per-core software
+  licensing or to disable hyperthreading. Only instance types that support CPU options accept it.
+
+  ```hcl
+  module "db_instance" {
+    source = "cloudposse/ec2-instance/aws"
+    # Cloud Posse recommends pinning every module to a specific version
+    # version     = "x.x.x"
+    instance_type   = "r7i.4xlarge" # 8 cores, 2 threads per core by default
+    vpc_id          = var.vpc_id
+    security_groups = var.security_groups
+    subnet          = var.subnet
+    name            = "db"
+    namespace       = "eg"
+    stage           = "dev"
+
+    cpu_options = {
+      core_count       = 4
+      threads_per_core = 1
+    }
+  }
+  ```
 references:
   - name: terraform-aws-ec2-bastion-server
     description: Terraform Module to define a generic Bastion host with parameterized user_data
