@@ -81,6 +81,13 @@ func TestExamplesComplete(t *testing.T) {
 	securityGroupARN := terraform.Output(t, terraformOptions, "security_group_arn")
 	// Verify we're getting back the outputs we expect
 	assert.Contains(t, securityGroupARN, "arn:aws:ec2", "SG ID should contains substring 'arn:aws:ec2'")
+
+	// Run `terraform output` to get the value of an output variable
+	additionalEbsVolumeIDs := terraform.OutputMap(t, terraformOptions, "additional_ebs_volume_ids")
+	// Verify one volume was created for each `ebs_volumes` entry in the fixtures
+	assert.Len(t, additionalEbsVolumeIDs, 2)
+	assert.Contains(t, additionalEbsVolumeIDs, "data")
+	assert.Contains(t, additionalEbsVolumeIDs, "logs")
 }
 
 func TestExternalEniComplete(t *testing.T) {

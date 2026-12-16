@@ -124,6 +124,46 @@ usage: |-
     ]
   }
   ```
+
+  ### Example with additional volumes of different sizes
+
+  `ebs_volume_count` creates identical volumes. To give each volume its own device name, size and type,
+  use `ebs_volumes`, keyed by a logical name. Each volume is tagged `Name = <id>-<key>`, and its ID is
+  returned in the `additional_ebs_volume_ids` output under the same key.
+
+  ```hcl
+  module "db_instance" {
+    source = "cloudposse/ec2-instance/aws"
+    # Cloud Posse recommends pinning every module to a specific version
+    # version     = "x.x.x"
+    instance_type   = "r7i.4xlarge"
+    vpc_id          = var.vpc_id
+    security_groups = var.security_groups
+    subnet          = var.subnet
+    name            = "db"
+    namespace       = "eg"
+    stage           = "dev"
+
+    ebs_volumes = {
+      data = {
+        device_name = "/dev/sdf"
+        size        = 300
+      }
+      logs = {
+        device_name = "/dev/sdg"
+        size        = 120
+        type        = "gp3"
+        iops        = 4000
+        throughput  = 250
+      }
+      tempdb = {
+        device_name = "/dev/sdh"
+        size        = 20
+        tags        = { Purpose = "tempdb" }
+      }
+    }
+  }
+  ```
 references:
   - name: terraform-aws-ec2-bastion-server
     description: Terraform Module to define a generic Bastion host with parameterized user_data

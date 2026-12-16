@@ -206,3 +206,39 @@ resource "aws_volume_attachment" "default" {
   force_detach                   = var.force_detach_ebs
   stop_instance_before_detaching = var.stop_ec2_before_detaching_vol
 }
+
+locals {
+  # Device names taken by the count-based `ebs_volume_count` volumes; `ebs_volumes` must not reuse them.
+  ebs_device_names_in_use = slice(var.ebs_device_name, 0, min(local.volume_count, length(var.ebs_device_name)))
+  additional_ebs_volumes  = local.instance_count > 0 ? var.ebs_volumes : {}
+}
+
+resource "aws_ebs_volume" "additional" {
+  for_each = local.additional_ebs_volumes
+
+  availability_zone = local.availability_zone
+  size              = each.value.size
+  type              = each.value.type
+  iops              = contains(["io1", "io2", "gp3"], each.value.type) ? each.value.iops : null
+  throughput        = each.value.type == "gp3" ? each.value.throughput : null
+  encrypted         = each.value.encrypted
+  kms_key_id        = each.value.kms_key_id
+  tags              = merge(module.this.tags, each.value.tags, { Name = "${module.this.id}-${each.key}" })
+
+  lifecycle {
+    precondition {
+      condition     = !contains(local.ebs_device_names_in_use, each.value.device_name)
+      error_message = "ebs_volumes[\"${each.key}\"].device_name ${each.value.device_name} is already used by the ebs_volume_count volumes (ebs_device_name)."
+    }
+  }
+}
+
+resource "aws_volume_attachment" "additional" {
+  for_each = local.additional_ebs_volumes
+
+  device_name                    = each.value.device_name
+  volume_id                      = aws_ebs_volume.additional[each.key].id
+  instance_id                    = one(aws_instance.default[*].id)
+  force_detach                   = var.force_detach_ebs
+  stop_instance_before_detaching = var.stop_ec2_before_detaching_vol
+}

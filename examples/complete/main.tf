@@ -93,6 +93,7 @@ module "ec2_instance" {
   instance_profile            = module.this.enabled ? aws_iam_instance_profile.test[0].name : null
   tenancy                     = var.tenancy
   metric_treat_missing_data   = var.metric_treat_missing_data
+  ebs_volumes                 = var.ebs_volumes
 
   depends_on = [aws_iam_instance_profile.test]
 

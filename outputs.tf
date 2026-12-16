@@ -76,6 +76,11 @@ output "ebs_ids" {
   value       = aws_ebs_volume.default[*].id
 }
 
+output "additional_ebs_volume_ids" {
+  description = "Map of `ebs_volumes` keys to the IDs of the EBS volumes created for them"
+  value       = { for k, v in aws_ebs_volume.additional : k => v.id }
+}
+
 output "primary_network_interface_id" {
   description = "ID of the instance's primary network interface"
   value       = one(aws_instance.default[*].primary_network_interface_id)
