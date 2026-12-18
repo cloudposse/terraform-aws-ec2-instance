@@ -56,3 +56,17 @@ variable "metric_treat_missing_data" {
     error_message = "The value of metric_treat_missing_data must be one of the following: \"missing\", \"ignore\", \"breaching\", and \"notBreaching\"."
   }
 }
+variable "ebs_volumes" {
+  type = map(object({
+    device_name = string
+    size        = number
+    type        = optional(string, "gp3")
+    iops        = optional(number)
+    throughput  = optional(number)
+    encrypted   = optional(bool, true)
+    kms_key_id  = optional(string)
+    tags        = optional(map(string), {})
+  }))
+  description = "Additional EBS volumes to create and attach to the instance, keyed by a logical name"
+  default     = {}
+}

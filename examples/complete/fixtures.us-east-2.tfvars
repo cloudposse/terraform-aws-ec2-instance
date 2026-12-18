@@ -57,3 +57,15 @@ security_group_rules = [
 ssh_public_key_path = "/tmp/secrets"
 
 metric_treat_missing_data = "notBreaching"
+
+ebs_volumes = {
+  data = {
+    device_name = "/dev/sdf"
+    size        = 1
+  }
+  logs = {
+    device_name = "/dev/sdg"
+    size        = 2
+    type        = "gp2"
+  }
+}

@@ -243,6 +243,33 @@ variable "ebs_volume_count" {
   default     = 0
 }
 
+variable "ebs_volumes" {
+  type = map(object({
+    device_name = string
+    size        = number
+    type        = optional(string, "gp3")
+    iops        = optional(number)
+    throughput  = optional(number)
+    encrypted   = optional(bool, true)
+    kms_key_id  = optional(string)
+    tags        = optional(map(string), {})
+  }))
+  description = <<-EOT
+    Additional EBS volumes to create and attach to the instance, each with its own settings, keyed by a logical name.
+    Unlike `ebs_volume_count`, which creates identical volumes, each entry sets its own `device_name`, `size` and `type`.
+    `iops` applies only to `io1`, `io2` and `gp3`; `throughput` applies only to `gp3`.
+    Each volume is tagged with the module tags, its own `tags`, and `Name` = `<id>-<key>`.
+    Can be used together with `ebs_volume_count`, as long as device names do not collide.
+    EOT
+  default     = {}
+  nullable    = false
+
+  validation {
+    condition     = length(distinct([for v in values(var.ebs_volumes) : v.device_name])) == length(var.ebs_volumes)
+    error_message = "Each entry in ebs_volumes must use a unique device_name."
+  }
+}
+
 variable "delete_on_termination" {
   type        = bool
   description = "Whether the volume should be destroyed on instance termination"

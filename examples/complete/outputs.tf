@@ -93,6 +93,11 @@ output "ebs_ids" {
   value       = module.ec2_instance.ebs_ids
 }
 
+output "additional_ebs_volume_ids" {
+  description = "Map of `ebs_volumes` keys to the IDs of the EBS volumes created for them"
+  value       = module.ec2_instance.additional_ebs_volume_ids
+}
+
 output "primary_network_interface_id" {
   description = "ID of the instance's primary network interface"
   value       = module.ec2_instance.primary_network_interface_id
