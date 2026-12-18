@@ -447,3 +447,28 @@ variable "stop_ec2_before_detaching_vol" {
   default     = false
   description = "Set this to true to ensure that the target instance is stopped before trying to detach the volume/s."
 }
+
+variable "cpu_options" {
+  type = object({
+    core_count       = optional(number)
+    threads_per_core = optional(number)
+    amd_sev_snp      = optional(string)
+  })
+  description = <<-EOT
+    CPU options for the instance. `null` (the default) leaves the instance type's defaults.
+    `core_count`: number of CPU cores. `threads_per_core`: `1` disables hyperthreading (has no effect unless `core_count` is also set).
+    `amd_sev_snp`: `enabled` or `disabled` (M6a, R6a and C6a only; changing it replaces the instance).
+    Only instance types that support CPU options accept them. See https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-optimize-cpu.html
+    EOT
+  default     = null
+
+  validation {
+    condition     = var.cpu_options == null ? true : (var.cpu_options.amd_sev_snp == null ? true : contains(["enabled", "disabled"], var.cpu_options.amd_sev_snp))
+    error_message = "cpu_options.amd_sev_snp must be \"enabled\" or \"disabled\"."
+  }
+
+  validation {
+    condition     = var.cpu_options == null ? true : (var.cpu_options.threads_per_core == null ? true : contains([1, 2], var.cpu_options.threads_per_core))
+    error_message = "cpu_options.threads_per_core must be 1 or 2."
+  }
+}

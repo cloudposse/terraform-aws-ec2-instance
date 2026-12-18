@@ -174,6 +174,15 @@ resource "aws_instance" "default" {
     cpu_credits = var.burstable_mode
   }
 
+  dynamic "cpu_options" {
+    for_each = var.cpu_options != null ? [var.cpu_options] : []
+    content {
+      core_count       = cpu_options.value.core_count
+      threads_per_core = cpu_options.value.threads_per_core
+      amd_sev_snp      = cpu_options.value.amd_sev_snp
+    }
+  }
+
   tags = module.this.tags
 
   volume_tags = var.volume_tags_enabled ? module.this.tags : {}
